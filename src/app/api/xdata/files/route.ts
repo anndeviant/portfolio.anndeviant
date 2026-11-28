@@ -7,13 +7,13 @@ import {
   STORAGE_BUCKET,
   STORAGE_FOLDER,
 } from "../../../../lib/supabase-admin";
-import { verifySessionToken, WHOAMI_COOKIE_NAME } from "../../../../lib/whoami-auth";
+import { verifySessionToken, SESSION_COOKIE_NAME } from "../../../../lib/xdata-auth";
 
 export const runtime = "edge";
 
 async function isAuthorized(): Promise<boolean> {
   const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get(WHOAMI_COOKIE_NAME);
+  const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME);
   return await verifySessionToken(sessionCookie?.value);
 }
 
@@ -21,7 +21,7 @@ export async function GET() {
   try {
     if (!(await isAuthorized())) {
       return NextResponse.json(
-        { success: false, error: "Unauthorized access to vault." },
+        { success: false, error: "Unauthorized." },
         { status: 401 },
       );
     }
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
   try {
     if (!(await isAuthorized())) {
       return NextResponse.json(
-        { success: false, error: "Unauthorized access to vault." },
+        { success: false, error: "Unauthorized." },
         { status: 401 },
       );
     }
@@ -106,7 +106,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: `${error.message}. Please check SUPABASE_SERVICE_ROLE_KEY or Storage RLS.`,
+          error: `${error.message}`,
         },
         { status: 500 },
       );
@@ -131,7 +131,7 @@ export async function DELETE(request: Request) {
   try {
     if (!(await isAuthorized())) {
       return NextResponse.json(
-        { success: false, error: "Unauthorized access to vault." },
+        { success: false, error: "Unauthorized." },
         { status: 401 },
       );
     }

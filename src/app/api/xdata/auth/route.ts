@@ -6,8 +6,8 @@ import {
   getExpectedPasscode,
   verifyPasscode,
   verifySessionToken,
-  WHOAMI_COOKIE_NAME,
-} from "../../../../lib/whoami-auth";
+  SESSION_COOKIE_NAME,
+} from "../../../../lib/xdata-auth";
 
 export const runtime = "edge";
 
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     const cookieStore = await cookies();
 
     cookieStore.set({
-      name: WHOAMI_COOKIE_NAME,
+      name: SESSION_COOKIE_NAME,
       value: token,
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
 export async function GET() {
   try {
     const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get(WHOAMI_COOKIE_NAME);
+    const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME);
     const isAuthenticated = await verifySessionToken(sessionCookie?.value);
 
     return NextResponse.json({ authenticated: isAuthenticated });

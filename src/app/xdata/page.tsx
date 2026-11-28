@@ -18,7 +18,7 @@ interface StorageFile {
   publicUrl: string;
 }
 
-export default function WhoAmIPage() {
+export default function XDataPage() {
   const [authStatus, setAuthStatus] = useState<"loading" | "authenticated" | "unauthenticated">("loading");
   const [passcode, setPasscode] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export default function WhoAmIPage() {
   const checkAuth = async () => {
     setAuthStatus("loading");
     try {
-      const res = await fetch("/api/whoami/auth");
+      const res = await fetch("/api/xdata/auth");
       const data = await res.json();
       if (data.authenticated) {
         setAuthStatus("authenticated");
@@ -80,7 +80,7 @@ export default function WhoAmIPage() {
     setAuthError(null);
 
     try {
-      const res = await fetch("/api/whoami/auth", {
+      const res = await fetch("/api/xdata/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ passcode: passcode.trim() }),
@@ -105,7 +105,7 @@ export default function WhoAmIPage() {
 
   const handleLogout = async () => {
     try {
-      await fetch("/api/whoami/logout", { method: "POST" });
+      await fetch("/api/xdata/logout", { method: "POST" });
     } finally {
       setAuthStatus("unauthenticated");
       router.push("/");
@@ -116,10 +116,10 @@ export default function WhoAmIPage() {
     setLoadingFiles(true);
     setFilesError(null);
     try {
-      const res = await fetch("/api/whoami/files");
+      const res = await fetch("/api/xdata/files");
       const data = await res.json();
       if (!res.ok || !data.success) {
-        setFilesError(data.error || "Failed to load files from storage.");
+        setFilesError(data.error || "Failed to load files.");
         return;
       }
       setFiles(data.files || []);
@@ -148,7 +148,7 @@ export default function WhoAmIPage() {
       formData.append("file", file);
 
       try {
-        const res = await fetch("/api/whoami/files", {
+        const res = await fetch("/api/xdata/files", {
           method: "POST",
           body: formData,
         });
@@ -187,7 +187,7 @@ export default function WhoAmIPage() {
   const handleDeleteFile = async (fileName: string) => {
     setDeletingFileName(fileName);
     try {
-      const res = await fetch("/api/whoami/files", {
+      const res = await fetch("/api/xdata/files", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fileName }),
@@ -291,7 +291,7 @@ export default function WhoAmIPage() {
         <div className="flex flex-col items-center gap-3">
           <div className="size-5 border-2 border-cyan-200 border-t-transparent animate-spin" />
           <p className="text-[0.62rem] font-bold uppercase tracking-[0.24em] text-white/50">
-            Authenticating Session...
+            Loading...
           </p>
         </div>
       </main>
@@ -307,34 +307,16 @@ export default function WhoAmIPage() {
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-sm border border-white/15 bg-[#020807] p-5 sm:p-7 shadow-2xl"
         >
-          <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
-            <span className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-cyan-200/80">
-              Private Storage
-            </span>
-            <span className="border border-white/10 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-[0.16em] text-white/50">
-              Locked
-            </span>
-          </div>
-
-          <div className="mb-4">
-            <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
-              Who am I?
-            </h1>
-            <p className="mt-2 text-xs leading-5 text-white/60">
-              Unlock access to personal cloud drive in Supabase Storage (`media/drive`).
-            </p>
-          </div>
-
           <form onSubmit={handleUnlock} className="space-y-3.5">
             <div>
               <label
-                htmlFor="whoami-page-passcode"
-                className="mb-1.5 block text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white/60"
+                htmlFor="xd-passcode"
+                className="mb-1.5 block text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white/40"
               >
-                Access Passcode
+                xdata
               </label>
               <input
-                id="whoami-page-passcode"
+                id="xd-passcode"
                 type="password"
                 autoFocus
                 value={passcode}
@@ -358,7 +340,7 @@ export default function WhoAmIPage() {
               disabled={authSubmitting}
               className="w-full border border-cyan-200/70 bg-cyan-200 py-2.5 text-xs font-black uppercase tracking-[0.16em] !text-black transition hover:bg-white hover:!text-black disabled:opacity-50"
             >
-              {authSubmitting ? "Verifying..." : "Unlock Vault"}
+              {authSubmitting ? "..." : "Enter"}
             </button>
           </form>
         </motion.div>
@@ -383,86 +365,41 @@ export default function WhoAmIPage() {
         )}
       </AnimatePresence>
 
-      {/* Top Header Controls: 3 Sejajar, Height sama persis, Tanpa Back button */}
-      <div className="mb-4 sm:mb-6 grid grid-cols-3 gap-2 sm:gap-3 border-b border-white/10 pb-3 sm:pb-5">
-        <div className="flex h-10 sm:h-11 items-center justify-center border border-white/10 bg-white/[0.035] px-2 text-center text-[0.62rem] sm:text-xs font-bold uppercase tracking-[0.14em] text-cyan-200/90 truncate">
-          <span className="truncate">media / drive</span>
-        </div>
-
-        <button
-          type="button"
-          onClick={fetchFiles}
-          disabled={loadingFiles}
-          className="flex h-10 sm:h-11 items-center justify-center border border-white/20 bg-transparent px-2 text-center text-[0.62rem] sm:text-xs font-bold uppercase tracking-[0.14em] text-white/80 transition hover:border-white/50 hover:text-white disabled:opacity-50"
-        >
-          <span>{loadingFiles ? "Refreshing..." : "Refresh"}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="flex h-10 sm:h-11 items-center justify-center border border-rose-500/40 bg-transparent px-2 text-center text-[0.62rem] sm:text-xs font-bold uppercase tracking-[0.14em] text-rose-300 transition hover:border-rose-400 hover:bg-rose-500/10"
-        >
-          <span>Lock Vault</span>
-        </button>
-      </div>
-
-      {/* Hero Section of Whoami - Compact on Mobile */}
-      <div className="mb-4 sm:mb-6">
-        <p className="mb-1 text-[0.62rem] sm:text-xs font-bold uppercase tracking-[0.18em] text-cyan-200/80">
-          Private Vault
-        </p>
-        <h1 className="text-2xl sm:text-4xl md:text-6xl font-black leading-none text-white uppercase tracking-tight">
-          Personal Cloud Drive.
-        </h1>
-        <p className="mt-1.5 text-xs text-white/60 leading-5 max-w-xl">
-          Direct asset storage in bucket <code className="text-cyan-200">media/drive</code>. Upload, inspect, download, and copy links flexibly.
-        </p>
-      </div>
-
-      {/* Metrics Grid - Compact height */}
-      <div className="mb-4 sm:mb-6 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-        <div className="border border-white/10 bg-white/[0.035] p-2.5 sm:p-4">
-          <p className="text-[0.58rem] sm:text-[0.65rem] font-bold uppercase tracking-[0.16em] text-cyan-200/70">
-            Total Files
-          </p>
-          <p className="mt-1 text-xl sm:text-3xl font-black text-white">
-            {files.length}
-          </p>
-        </div>
-
-        <div className="border border-white/10 bg-white/[0.035] p-2.5 sm:p-4">
-          <p className="text-[0.58rem] sm:text-[0.65rem] font-bold uppercase tracking-[0.16em] text-cyan-200/70">
-            Total Size
-          </p>
-          <p className="mt-1 text-xl sm:text-3xl font-black text-white">
-            {formatBytes(totalSize)}
-          </p>
-        </div>
-
-        <div className="border border-white/10 bg-white/[0.035] p-2.5 sm:p-4">
-          <p className="text-[0.58rem] sm:text-[0.65rem] font-bold uppercase tracking-[0.16em] text-cyan-200/70">
-            Target Bucket
-          </p>
-          <p className="mt-1 text-lg sm:text-2xl font-black text-white truncate">
-            media
-          </p>
-        </div>
-
-        <div className="border border-white/10 bg-white/[0.035] p-2.5 sm:p-4">
-          <p className="text-[0.58rem] sm:text-[0.65rem] font-bold uppercase tracking-[0.16em] text-cyan-200/70">
-            Target Subfolder
-          </p>
-          <p className="mt-1 text-lg sm:text-2xl font-black text-cyan-200 truncate">
-            /drive
-          </p>
+      {/* Minimal top bar */}
+      <div className="mb-4 sm:mb-6 flex items-center justify-between gap-3 border-b border-white/10 pb-3 text-[0.62rem] sm:text-xs font-bold uppercase tracking-[0.14em] text-white/40">
+        <span className="truncate">
+          xdata · {files.length} · {formatBytes(totalSize)}
+        </span>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={fetchFiles}
+            disabled={loadingFiles}
+            title="Refresh"
+            aria-label="Refresh"
+            className="flex size-8 items-center justify-center border border-white/15 text-white/60 transition hover:border-white/40 hover:text-white disabled:opacity-40"
+          >
+            <svg className={`size-3.5 ${loadingFiles ? "animate-spin" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            title="Lock"
+            aria-label="Lock"
+            className="flex size-8 items-center justify-center border border-white/15 text-white/60 transition hover:border-rose-400 hover:text-rose-300"
+          >
+            <svg className="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </button>
         </div>
       </div>
 
       {/* Error alert if any */}
       {filesError && (
         <div className="mb-4 sm:mb-6 border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300">
-          <strong className="font-bold uppercase tracking-wider block mb-0.5">Notice:</strong>
           {filesError}
         </div>
       )}
@@ -481,7 +418,7 @@ export default function WhoAmIPage() {
             handleFileUpload(e.dataTransfer.files);
           }
         }}
-        className={`mb-4 sm:mb-6 border-2 border-dashed p-4 sm:p-6 md:p-8 text-center transition ${
+        className={`mb-4 sm:mb-6 border border-dashed p-3 sm:p-4 text-center transition ${
           isDragOver
             ? "border-cyan-200 bg-cyan-200/10"
             : "border-white/20 bg-white/[0.02] hover:border-white/40 hover:bg-white/[0.03]"
@@ -500,24 +437,17 @@ export default function WhoAmIPage() {
           }}
         />
 
-        <div className="flex flex-col items-center justify-center gap-2 sm:gap-3">
-          <p className="text-[0.58rem] sm:text-[0.68rem] font-bold uppercase tracking-[0.18em] text-cyan-200/80">
-            Storage Upload Area
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          <p className="text-[0.62rem] sm:text-xs font-bold uppercase tracking-[0.14em] text-white/50">
+            {uploading ? uploadProgress : "Drop files or"}
           </p>
-          <h2 className="text-sm sm:text-lg md:text-xl font-black uppercase text-white">
-            {uploading ? uploadProgress : "Drop files to upload into media/drive"}
-          </h2>
-          <p className="text-[0.62rem] sm:text-xs text-white/50 max-w-sm">
-            Accepts any file formats. Files accessible via direct CDN link.
-          </p>
-
           <label
             htmlFor={fileInputId}
-            className={`mt-1 border border-cyan-200/70 bg-cyan-200 px-4 py-2 sm:px-5 sm:py-2.5 text-[0.68rem] sm:text-xs font-black uppercase tracking-[0.14em] !text-black transition hover:bg-white hover:!text-black cursor-pointer ${
+            className={`border border-white/25 px-3 py-1.5 text-[0.62rem] sm:text-xs font-bold uppercase tracking-[0.14em] text-white/80 transition hover:border-cyan-200 hover:text-cyan-200 cursor-pointer ${
               uploading ? "opacity-50 pointer-events-none" : ""
             }`}
           >
-            Select Files From Device
+            Browse
           </label>
         </div>
       </div>
@@ -535,7 +465,7 @@ export default function WhoAmIPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search files by name..."
+            placeholder="Search..."
             className="h-10 w-full border border-white/15 bg-white/[0.03] pl-9 pr-8 text-xs text-white placeholder-white/30 outline-none transition hover:border-white/25 focus:border-cyan-200 focus:bg-white/[0.05]"
           />
           {searchQuery && (
@@ -555,7 +485,7 @@ export default function WhoAmIPage() {
         {/* Modern Sort Dropdown di Kanan */}
         <div className="relative shrink-0">
           <select
-            id="whoami-sort-select"
+            id="xd-sort"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "newest" | "oldest" | "name" | "size")}
             className="h-10 cursor-pointer appearance-none border border-white/15 bg-[#020807] pl-3 pr-8 text-[0.68rem] sm:text-xs font-bold uppercase tracking-wider text-white outline-none transition hover:border-white/30 focus:border-cyan-200"
@@ -577,14 +507,13 @@ export default function WhoAmIPage() {
       {loadingFiles ? (
         <div className="border border-white/10 bg-white/[0.02] p-10 text-center">
           <p className="text-xs font-bold uppercase tracking-[0.24em] text-white/50">
-            Loading Storage Contents...
+            Loading...
           </p>
         </div>
       ) : filteredFiles.length === 0 ? (
         <div className="border border-white/10 bg-white/[0.02] p-10 text-center">
-          <h3 className="text-base font-black uppercase text-white">No Files Found</h3>
-          <p className="text-xs text-white/50 mt-1 uppercase tracking-wider">
-            {searchQuery ? "No files match your search filter." : "The drive folder is currently empty. Drop files above to upload."}
+          <p className="text-xs text-white/50 uppercase tracking-wider">
+            {searchQuery ? "No matches." : "Empty."}
           </p>
         </div>
       ) : (
@@ -685,16 +614,11 @@ export default function WhoAmIPage() {
               exit={{ opacity: 0, scale: 0.96 }}
               className="relative w-full max-w-sm border border-white/15 bg-[#020807] p-5 sm:p-6 shadow-2xl"
             >
-              <p className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-rose-400">
-                Confirm Deletion
-              </p>
-              <h4 className="mt-1.5 text-xl font-black uppercase text-white">
-                Delete File?
+              <h4 className="text-base font-black uppercase text-white">
+                Delete this file?
               </h4>
               <p className="mt-2 text-xs leading-5 text-white/70">
-                Are you sure you want to permanently remove{" "}
-                <span className="text-white font-mono break-all">{confirmDeleteFile.name}</span>{" "}
-                from Supabase Storage (<code className="text-cyan-200">media/drive</code>)?
+                <span className="text-white font-mono break-all">{confirmDeleteFile.name}</span>
               </p>
               <div className="mt-5 flex items-center justify-end gap-2.5">
                 <button
@@ -709,7 +633,7 @@ export default function WhoAmIPage() {
                   onClick={() => handleDeleteFile(confirmDeleteFile.name)}
                   className="border border-rose-500/70 bg-rose-600 px-4 py-2 text-xs font-black uppercase tracking-[0.14em] text-white transition hover:bg-rose-500"
                 >
-                  Delete Permanently
+                  Delete
                 </button>
               </div>
             </motion.div>

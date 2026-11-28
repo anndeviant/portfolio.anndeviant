@@ -28,4 +28,4 @@ export async function verifySessionToken(token: string | null | undefined): Prom
   return token === expectedToken;
 }
 
-export const WHOAMI_COOKIE_NAME = "whoami_vault_session";
+export const SESSION_COOKIE_NAME = "xd_s";

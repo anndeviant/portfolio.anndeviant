@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Who Am I | Personal Drive Vault",
-  description: "Private file management vault.",
+  title: "xdata",
   robots: {
     index: false,
     follow: false,
+    nocache: true,
+    googleBot: {
+      index: false,
+      follow: false,
+    },
   },
 };
 
-export default function WhoAmILayout({
+export default function XDataLayout({
   children,
 }: {
   children: React.ReactNode;
