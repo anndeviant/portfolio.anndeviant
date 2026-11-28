@@ -9,6 +9,61 @@
     -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* ---------- Intro overlay ---------- */
+
+/* Pulling down at the top replays the intro, so the browser's own
+   pull-to-refresh must not fire on top of it. */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+html[data-intro="covering"],
+html[data-intro="active"],
+html[data-intro="opening"] {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Hidden unless the pre-paint script switched the intro on (also covers no-JS). */
+html:not([data-intro="covering"]):not([data-intro="active"]):not([data-intro="opening"]) .intro-overlay {
+  display: none;
+}
+
+.intro-overlay {
+  --intro-cols: 3;
+  cursor: pointer;
+}
+
+.intro-overlay .intro-column:nth-child(n + 4) {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .intro-overlay {
+    --intro-cols: 4;
+  }
+
+  .intro-overlay .intro-column:nth-child(4) {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) {
+  .intro-overlay {
+    --intro-cols: 6;
+  }
+
+  .intro-overlay .intro-column:nth-child(n + 4) {
+    display: block;
+  }
+}
+
+.intro-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.85);
+}
+
 html,
 body {
   min-height: 100%;

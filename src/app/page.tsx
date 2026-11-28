@@ -1,4 +1,6 @@
+import IntroOverlay from "../components/intro/IntroOverlay";
 import Navbar from "../components/Navbar";
+import Contact from "../components/sections/Contact";
 import Events from "../components/sections/Events";
 import Footer from "../components/sections/Footer";
 import Hero from "../components/sections/Hero";
@@ -13,6 +15,8 @@ import {
   fallbackProjects,
   fallbackWorkExperience,
 } from "../lib/fallback-data";
+import { splitList } from "../lib/data-utils";
+import { introInitScript } from "../lib/intro-script";
 import { getSupabaseClient } from "../lib/supabase";
 import type {
   EducationRow,
@@ -27,8 +31,28 @@ export const revalidate = 300;
 export default async function Home() {
   const data = await getPortfolioData();
 
+  const nameParts = (data.profile.name ?? "Annas Sovianto").trim().split(/\s+/);
+  const introTitles = splitList(data.profile.descriptions);
+  const introImages = data.events.flatMap((event) =>
+    event.image_url ? [{ src: event.image_url, title: event.title }] : [],
+  );
+
   return (
     <main className="relative overflow-x-clip">
+      {/* Must run before the overlay paints to decide whether the intro shows. */}
+      <script dangerouslySetInnerHTML={{ __html: introInitScript }} />
+      <IntroOverlay
+        firstName={nameParts[0] ?? "Annas"}
+        lastName={nameParts.slice(1).join(" ")}
+        initials={data.profile.initials ?? "AS"}
+        titles={
+          introTitles.length > 0
+            ? introTitles
+            : ["Software Engineer and AI Builder"]
+        }
+        location={data.profile.location ?? "Indonesia"}
+        images={introImages}
+      />
       <Navbar
         initials={data.profile.initials ?? "AS"}
         name={data.profile.name ?? "Annas"}
@@ -38,6 +62,7 @@ export default async function Home() {
       <TechStack />
       <Projects projects={data.projects} />
       <Events events={data.events} />
+      <Contact profile={data.profile} />
       <Footer profile={data.profile} />
     </main>
   );

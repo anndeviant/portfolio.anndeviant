@@ -12,6 +12,7 @@ const footerNavigation = [
   { href: "#top", label: "Home" },
   { href: "#projects", label: "Projects" },
   { href: "#resume", label: "Experiences" },
+  { href: "#contact", label: "Contact" },
 ];
 
 export default function Footer({ profile }: FooterProps) {

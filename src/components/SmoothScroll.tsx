@@ -4,6 +4,8 @@ import Lenis from "lenis";
 import { motion, useScroll, useSpring } from "framer-motion";
 import { useEffect, type ReactNode } from "react";
 
+import { INTRO_EVENT } from "../lib/intro-script";
+
 type SmoothScrollProps = {
   children: ReactNode;
 };
@@ -24,6 +26,18 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
     };
     debugWindow.__portfolioLenis = lenis;
 
+    // Pause smooth scrolling while the intro overlay is on screen.
+    const syncWithIntro = () => {
+      const phase = document.documentElement.dataset.intro;
+      if (phase === "covering" || phase === "active" || phase === "opening") {
+        lenis.stop();
+      } else {
+        lenis.start();
+      }
+    };
+    syncWithIntro();
+    window.addEventListener(INTRO_EVENT, syncWithIntro);
+
     let frameId = 0;
 
     const raf = (time: number) => {
@@ -35,6 +49,7 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
 
     return () => {
       cancelAnimationFrame(frameId);
+      window.removeEventListener(INTRO_EVENT, syncWithIntro);
       delete debugWindow.__portfolioLenis;
       lenis.destroy();
     };

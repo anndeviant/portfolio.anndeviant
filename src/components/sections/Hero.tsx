@@ -9,6 +9,7 @@ import {
   splitParagraphs,
 } from "../../lib/data-utils";
 import { getProfileContactLinks } from "../../lib/profile-contact";
+import { useIntroPhase } from "../../lib/use-intro-phase";
 import type { ProfileRow } from "../../types/database";
 
 type HeroProps = {
@@ -26,6 +27,11 @@ export default function Hero({ profile }: HeroProps) {
     [profile.summary],
   );
   const contactLinks = useMemo(() => getProfileContactLinks(profile), [profile]);
+  const introPhase = useIntroPhase();
+  const revealed = introPhase !== "active";
+  // When coming out of the shutters, wait for the first columns to clear.
+  const baseDelay = introPhase === "opening" ? 0.35 : 0.1;
+  const headlineWords = `I'm ${profile.name ?? "Annas"}`.split(" ");
 
   useEffect(() => {
     if (titles.length < 2) {
@@ -47,19 +53,33 @@ export default function Hero({ profile }: HeroProps) {
       <div className="mx-auto grid w-full max-w-7xl gap-8 md:gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:items-start">
         <motion.div
           className="relative z-10 max-w-5xl"
-          initial={{ opacity: 0, y: 34 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+          initial="hidden"
+          animate={revealed ? "show" : "hidden"}
+          variants={{
+            hidden: {},
+            show: { transition: { delayChildren: baseDelay, staggerChildren: 0.08 } },
+          }}
         >
-          <p className="mb-4 text-[0.68rem] font-bold uppercase tracking-[0.18em] text-cyan-200/80 md:mb-5 md:text-xs md:tracking-[0.22em]">
+          <motion.p
+            variants={riseVariants}
+            className="mb-4 text-[0.68rem] font-bold uppercase tracking-[0.18em] text-cyan-200/80 md:mb-5 md:text-xs md:tracking-[0.22em]">
             {profile.location ?? "Indonesia"}
-          </p>
+          </motion.p>
 
           <h1 className="max-w-5xl text-balance text-5xl font-black leading-[0.95] text-white md:text-7xl lg:text-8xl xl:text-9xl">
-            I&apos;m {profile.name ?? "Annas"}
+            {headlineWords.map((word, index) => (
+              <span
+                key={`${word}-${index}`}
+                className="mr-[0.22em] inline-block overflow-hidden pb-[0.06em] align-top last:mr-0"
+              >
+                <motion.span className="inline-block" variants={maskVariants}>
+                  {word}
+                </motion.span>
+              </span>
+            ))}
           </h1>
 
-          <div className="mt-4 min-h-9 overflow-hidden md:mt-6 md:min-h-12">
+          <motion.div variants={riseVariants} className="mt-4 min-h-9 overflow-hidden md:mt-6 md:min-h-12">
             <motion.p
               key={titles[activeTitle]}
               className="text-xl font-semibold leading-snug text-white/80 md:text-3xl lg:text-4xl"
@@ -70,9 +90,9 @@ export default function Hero({ profile }: HeroProps) {
             >
               {titles[activeTitle]}
             </motion.p>
-          </div>
+          </motion.div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3 md:mt-8 md:gap-4">
+          <motion.div variants={riseVariants} className="mt-7 flex flex-wrap items-center gap-3 md:mt-8 md:gap-4">
             <a
               href="#projects"
               className="group inline-flex min-h-10 items-center gap-2 border border-cyan-200/70 bg-cyan-200 px-4 text-xs font-black uppercase tracking-[0.12em] !text-black transition hover:bg-white hover:!text-black md:min-h-12 md:gap-3 md:px-5 md:text-sm md:tracking-[0.16em]"
@@ -85,9 +105,9 @@ export default function Hero({ profile }: HeroProps) {
             >
               View Timeline
             </a>
-          </div>
+          </motion.div>
 
-          <div className="mt-7 max-w-3xl border-l border-white/15 pl-5 md:mt-9 md:pl-6">
+          <motion.div variants={riseVariants} className="mt-7 max-w-3xl border-l border-white/15 pl-5 md:mt-9 md:pl-6">
             <h2 className="text-[0.68rem] font-black uppercase tracking-[0.18em] text-cyan-100/80 md:text-xs md:tracking-[0.22em]">
               Profile Summary
             </h2>
@@ -98,16 +118,23 @@ export default function Hero({ profile }: HeroProps) {
                 </p>
               ))}
             </div>
-          </div>
+          </motion.div>
         </motion.div>
 
         <motion.div
           className="relative mx-auto w-full max-w-[17rem] md:max-w-sm lg:mx-0 lg:max-w-md lg:justify-self-end xl:max-w-[29rem]"
-          initial={{ opacity: 0, scale: 0.94, y: 40 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ delay: 0.12, duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+          initial="hidden"
+          animate={revealed ? "show" : "hidden"}
+          variants={{
+            hidden: {},
+            show: { transition: { delayChildren: baseDelay + 0.3, staggerChildren: 0.12 } },
+          }}
         >
-          <div className="relative aspect-[4/5] max-h-[30rem] overflow-hidden border border-white/10 bg-white/[0.035]">
+          <motion.div
+            variants={curtainVariants}
+            className="relative aspect-[4/5] max-h-[30rem] overflow-hidden border border-white/10 bg-white/[0.035]"
+          >
+            <motion.div className="absolute inset-0" variants={zoomVariants}>
             {profile.avatar_url ? (
               <Image
                 src={profile.avatar_url}
@@ -122,9 +149,10 @@ export default function Hero({ profile }: HeroProps) {
                 {profile.initials ?? "AS"}
               </div>
             )}
-          </div>
+            </motion.div>
+          </motion.div>
 
-          <div className="mt-4 grid gap-2 border-l border-white/10 pl-4 md:mt-5 md:gap-3 md:pl-5">
+          <motion.div variants={riseVariants} className="mt-4 grid gap-2 border-l border-white/10 pl-4 md:mt-5 md:gap-3 md:pl-5">
             {contactLinks.map((link) => (
               <a
                 key={`${link.label}-${link.url}`}
@@ -136,12 +164,38 @@ export default function Hero({ profile }: HeroProps) {
                 {link.label}
               </a>
             ))}
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </section>
   );
 }
+
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+const riseVariants = {
+  hidden: { opacity: 0, y: 34 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.85, ease: EASE_OUT } },
+};
+
+const maskVariants = {
+  hidden: { y: "110%" },
+  show: { y: "0%", transition: { duration: 1, ease: EASE_OUT } },
+};
+
+/** Photo opens from the bottom up, echoing the intro shutters. */
+const curtainVariants = {
+  hidden: { clipPath: "inset(100% 0% 0% 0%)" },
+  show: {
+    clipPath: "inset(0% 0% 0% 0%)",
+    transition: { duration: 1.1, ease: [0.76, 0, 0.24, 1] as const },
+  },
+};
+
+const zoomVariants = {
+  hidden: { scale: 1.18 },
+  show: { scale: 1, transition: { duration: 1.6, ease: EASE_OUT } },
+};
 
 function parseTitles(value: string | null): string[] {
   const titles = splitList(value);

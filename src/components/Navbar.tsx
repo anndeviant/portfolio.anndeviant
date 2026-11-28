@@ -15,6 +15,7 @@ const navItems = [
   { href: "#tech-stack", label: "Stack" },
   { href: "#projects", label: "Projects" },
   { href: "#events", label: "Events" },
+  { href: "#contact", label: "Contact" },
 ];
 
 export default function Navbar({ initials, name }: NavbarProps) {
