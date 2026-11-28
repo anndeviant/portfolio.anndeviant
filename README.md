@@ -8,7 +8,7 @@ Single-page portfolio, built with Next.js, Supabase, Tailwind CSS, Framer Motion
 - Animated single-page layout powered by Framer Motion.
 - Smooth scrolling and progress indicator via Lenis and a shared scroll wrapper.
 - Responsive portfolio sections for hero, resume, stack, projects, and achievements.
-- Remote media support for Supabase Storage, Iconify, Skill Icons, and curated external images.
+- Remote media support for Supabase Storage, Skill Icons, and curated external images.
 - Fallback content when Supabase credentials are missing or data is unavailable.
 
 ## Tech Stack
@@ -40,7 +40,7 @@ The app loads portfolio content from Supabase using these tables:
 - `education`
 - `events`
 
-Technical stack badges are stored locally in [src/data/tech_stacks.json](src/data/tech_stacks.json).
+Technical stack badges are stored locally in [src/data/tech_stacks.json](src/data/tech_stacks.json), with self-hosted SVG icons in `public/icons/`.
 
 If Supabase is not configured, the app falls back to local demo content from `src/lib/fallback-data.ts`.
 

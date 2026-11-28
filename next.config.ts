@@ -24,11 +24,6 @@ const nextConfig: NextConfig = {
         hostname: "skillicons.dev",
         pathname: "/**",
       },
-      {
-        protocol: "https",
-        hostname: "api.iconify.design",
-        pathname: "/**",
-      },
     ],
   },
 };
